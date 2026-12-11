@@ -221,8 +221,11 @@
 
 - (void)mouseDragged:(NSEvent *)event
 {
-    NSPoint point = [self convertPointFromScreen:[event locationInWindow]];
-    nh_wsi_sendMouseEvent(Window_p, point.x, point.y, NH_API_TRIGGER_MOVE, NH_API_MOUSE_LEFT);
+    NSPoint point = [self.contentView convertPoint:event.locationInWindow fromView:nil];
+    point.y = self.contentView.bounds.size.height - point.y;
+    CGFloat scale = self.backingScaleFactor;
+    nh_wsi_sendMouseEvent(Window_p, (int)lround(point.x * scale),
+                          (int)lround(point.y * scale), NH_API_TRIGGER_MOVE, NH_API_MOUSE_LEFT);
 }
 
 - (void)rightMouseDragged:(NSEvent *)event

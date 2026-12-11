@@ -130,15 +130,17 @@ static void *nh_gfx_initSurface(
             Surface_p->Metal_p = nh_gfx_createMetalSurface(Surface_p->Window_p);
 #elif defined(NH_PLATFORM_IOS)
             Surface_p->Metal_p = nh_gfx_createMetalIOSSurface(Surface_p->Window_p);
-#else
-            return NULL;
 #endif
+#if defined(NH_PLATFORM_MACOS) || defined(NH_PLATFORM_IOS)
             if (!Surface_p->Metal_p) {
                 fprintf(stderr, "Netzhaut: could not create Metal surface\n");
                 nh_core_freeList(&Surface_p->Viewports, false);
                 nh_core_free(Surface_p);
                 return NULL;
             }
+#else
+            return NULL;
+#endif
             break;
         default : return NULL;
     }

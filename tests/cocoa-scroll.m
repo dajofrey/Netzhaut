@@ -4,14 +4,16 @@
 
 static int mouse_x, mouse_y, mouse_calls;
 static NH_API_TRIGGER_E mouse_trigger;
+static NH_API_MOUSE_E mouse_type;
 
 void nh_wsi_sendMouseEvent(nh_wsi_Window *window, int x, int y,
     NH_API_TRIGGER_E trigger, NH_API_MOUSE_E type)
 {
-    assert(window && type == NH_API_MOUSE_SCROLL);
+    assert(window);
     mouse_x = x;
     mouse_y = y;
     mouse_trigger = trigger;
+    mouse_type = type;
     ++mouse_calls;
 }
 
@@ -49,14 +51,20 @@ int main(void)
         event.testY = -1;
         [native scrollWheel:event];
         assert(mouse_calls == 1 && mouse_x == 60 && mouse_y == 100 &&
-            mouse_trigger == NH_API_TRIGGER_DOWN);
+            mouse_trigger == NH_API_TRIGGER_DOWN && mouse_type == NH_API_MOUSE_SCROLL);
+        [native mouseDragged:event];
+        assert(mouse_calls == 2 && mouse_x == 60 && mouse_y == 100 &&
+            mouse_trigger == NH_API_TRIGGER_MOVE && mouse_type == NH_API_MOUSE_LEFT);
         native.testScale = 1;
         event.testLocation = NSMakePoint(310, 25);
         event.testX = 2;
         event.testY = 1;
         [native scrollWheel:event];
-        assert(mouse_calls == 2 && mouse_x == 310 && mouse_y == 275 &&
-            mouse_trigger == NH_API_TRIGGER_RIGHT);
+        assert(mouse_calls == 3 && mouse_x == 310 && mouse_y == 275 &&
+            mouse_trigger == NH_API_TRIGGER_RIGHT && mouse_type == NH_API_MOUSE_SCROLL);
+        [native mouseDragged:event];
+        assert(mouse_calls == 4 && mouse_x == 310 && mouse_y == 275 &&
+            mouse_trigger == NH_API_TRIGGER_MOVE && mouse_type == NH_API_MOUSE_LEFT);
         [native close];
     }
     return 0;
