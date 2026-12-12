@@ -66,6 +66,8 @@ NH_API_RESULT nh_wsi_getAndroidInput(
     nh_wsi_Window *Window_p, bool *idle_p
 );
 
+int nh_wsi_getAndroidIdleDelay(nh_wsi_Window *Window_p, int delayMs);
+
 NH_API_RESULT nh_wsi_setAndroidWindowDecorated(
     nh_wsi_AndroidWindow *Window_p, bool decorated
 );

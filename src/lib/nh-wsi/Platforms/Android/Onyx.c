@@ -518,6 +518,15 @@ static int64_t nh_wsi_onyxNow()
     return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
+int nh_wsi_androidOnyxIdleDelay(nh_wsi_AndroidOnyx *Onyx_p, int delayMs)
+{
+    int64_t deadline = __atomic_load_n(&Onyx_p->disablePostAt, __ATOMIC_SEQ_CST);
+    if (!deadline) return delayMs;
+    int64_t remaining = deadline - nh_wsi_onyxNow();
+    if (remaining <= 0) return 1;
+    return remaining < delayMs ? (int)remaining : delayMs;
+}
+
 void nh_wsi_scheduleAndroidOnyxPostDisable(
     nh_wsi_AndroidOnyx *Onyx_p, int delayMs)
 {

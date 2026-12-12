@@ -153,6 +153,14 @@ NH_API_RESULT nh_api_terminate(
 int nh_api_run(
 );
 
+/* Run one scheduler pass without sleeping and return its next wait in milliseconds.
+ * Returns the workload count or -1 on error. */
+int nh_api_runOnce(int *waitMs_p);
+
+/* The callback must only wake the host event loop, not run the scheduler.
+ * Unregister it before destroying the event loop. */
+NH_API_RESULT nh_api_setMainWakeCallback(void (*callback_f)(void));
+
 /* macOS main thread: run a scheduler pass and wait for input or an idle deadline.
  * Other platforms use nh_api_run(). Returns the workload count or -1 on error. */
 int nh_api_runWait(void);

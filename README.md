@@ -47,6 +47,13 @@ stops and joins workers before unloading libraries. POSIX (including macOS)
 and Windows native worker primitives are implemented; this does not remove
 the rest of the engine's existing platform limitations.
 
+Hosts with their own event loop can call `nh_api_runOnce(&waitMs)` for a
+nonblocking scheduler pass and wait for native events up to the returned
+deadline. Register `nh_api_setMainWakeCallback` to interrupt that wait when
+other threads schedule work; the callback must only wake the host loop.
+Unregister it before tearing down the loop. Each idle workload may request its
+next polling delay with `nh_api_setWorkloadIdleDelay` during its callback.
+
 Run the standalone scheduler regression tests from the Netzhaut root with
 `make -f tests/thread.mk test-thread`.
 

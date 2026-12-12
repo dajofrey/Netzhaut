@@ -27,6 +27,7 @@ static struct android_app *NH_WSI_ANDROID_APP;
 static void (*NH_WSI_ANDROID_PREVIOUS_COMMAND)(struct android_app *, int32_t);
 static int32_t (*NH_WSI_ANDROID_PREVIOUS_INPUT)(struct android_app *, AInputEvent *);
 static jmethodID NH_WSI_ANDROID_KEYBOARD_INPUT;
+static bool NH_WSI_ANDROID_KEYBOARD_VISIBLE;
 
 static float nh_wsi_androidGetScale(struct android_app *app_p)
 {
@@ -788,6 +789,7 @@ void nh_wsi_terminateAndroid()
     NH_WSI_ANDROID_PREVIOUS_COMMAND = NULL;
     NH_WSI_ANDROID_PREVIOUS_INPUT = NULL;
     NH_WSI_ANDROID_KEYBOARD_INPUT = NULL;
+    NH_WSI_ANDROID_KEYBOARD_VISIBLE = false;
     pthread_mutex_unlock(&NH_WSI_ANDROID_MUTEX);
 }
 
@@ -957,7 +959,21 @@ static NH_API_RESULT nh_wsi_androidKeyboard(bool visible)
     }
     if (cls) (*env)->DeleteLocalRef(env, cls);
     if (detach) (*vm)->DetachCurrentThread(vm);
+    if (result == NH_API_SUCCESS) {
+        pthread_mutex_lock(&NH_WSI_ANDROID_MUTEX);
+        NH_WSI_ANDROID_KEYBOARD_VISIBLE = visible;
+        pthread_mutex_unlock(&NH_WSI_ANDROID_MUTEX);
+    }
     return result;
+}
+
+int nh_wsi_getAndroidIdleDelay(nh_wsi_Window *Window_p, int delayMs)
+{
+    pthread_mutex_lock(&NH_WSI_ANDROID_MUTEX);
+    bool keyboardVisible = NH_WSI_ANDROID_KEYBOARD_VISIBLE;
+    pthread_mutex_unlock(&NH_WSI_ANDROID_MUTEX);
+    if (keyboardVisible && delayMs > 25) delayMs = 25;
+    return Window_p ? nh_wsi_androidOnyxIdleDelay(&Window_p->Android.Onyx, delayMs) : delayMs;
 }
 
 NH_API_RESULT nh_wsi_showAndroidKeyboard(nh_wsi_AndroidWindow *Window_p)

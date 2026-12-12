@@ -187,6 +187,30 @@ int nh_api_run()
     return run_f ? run_f() : -1;
 }
 
+int nh_api_runOnce(int *waitMs_p)
+{
+    typedef int (*Function)(int *);
+    if (!waitMs_p || !CORE_P || !LOADER_P) {
+        fprintf(stderr, "Netzhaut: scheduler pass requires initialization and a deadline output\n");
+        return -1;
+    }
+    Function function = nh_api_loadCoreFunction("nh_core_runOnce");
+    return function ? function(waitMs_p) : -1;
+}
+
+NH_API_RESULT nh_api_setMainWakeCallback(void (*callback_f)(void))
+{
+    typedef void (*Function)(void (*)(void));
+    if (!CORE_P || !LOADER_P) {
+        fprintf(stderr, "Netzhaut: wake callback requires initialization\n");
+        return NH_API_ERROR_BAD_STATE;
+    }
+    Function function = nh_api_loadCoreFunction("nh_core_setMainWakeCallback");
+    if (!function) return NH_API_ERROR_BAD_STATE;
+    function(callback_f);
+    return NH_API_SUCCESS;
+}
+
 int nh_api_runWait(void)
 {
 #if defined(NH_PLATFORM_MACOS)

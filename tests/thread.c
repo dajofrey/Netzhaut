@@ -273,11 +273,12 @@ static void testMainWake(void)
     State state = {0};
     assert(nh_core_activateWorkload(init, run, destroy, command, &state, false, 0) == &state);
     nh_core_setMainWakeCallback(mainWake);
+    int wait;
+    assert(nh_core_runOnce(&wait) == 1 && wait == 10);
     pthread_t sender;
     assert(!pthread_create(&sender, NULL, sendOneCommand, &state));
     for (int i = 0; i < 1000 && !__atomic_load_n(&mainWakeCount, __ATOMIC_SEQ_CST); ++i) nh_sleepMs(1);
     assert(__atomic_load_n(&mainWakeCount, __ATOMIC_SEQ_CST));
-    int wait;
     assert(nh_core_runOnce(&wait) == 1 && wait == 0);
     assert(!pthread_join(sender, NULL));
     assert(state.value == 7);

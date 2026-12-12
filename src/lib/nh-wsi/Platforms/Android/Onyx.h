@@ -114,6 +114,9 @@ void nh_wsi_updateAndroidOnyx(
     nh_wsi_AndroidOnyx *Onyx_p
 );
 
+/* Bound the listener's next wait by any pending post-disable deadline. */
+int nh_wsi_androidOnyxIdleDelay(nh_wsi_AndroidOnyx *Onyx_p, int delayMs);
+
 NH_API_RESULT nh_wsi_setAndroidEPaperUpdateMode(
     nh_wsi_AndroidOnyx *Onyx_p, int mode
 );

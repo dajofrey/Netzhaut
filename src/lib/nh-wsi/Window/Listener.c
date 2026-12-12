@@ -99,6 +99,14 @@ static NH_SIGNAL nh_wsi_runListener(
 
 #if defined(NH_PLATFORM_MACOS)
     if (idle && nh_core_setWorkloadIdleDelay(1000) != NH_API_SUCCESS) return NH_SIGNAL_ERROR;
+#elif defined(NH_PLATFORM_ANDROID)
+    if (idle) {
+        int delay = 250;
+        for (int i = 0; i < NH_WSI_LISTENER.Windows.count; ++i)
+            delay = nh_wsi_getAndroidIdleDelay(
+                nh_core_getFromLinkedList(&NH_WSI_LISTENER.Windows, i), delay);
+        if (nh_core_setWorkloadIdleDelay(delay) != NH_API_SUCCESS) return NH_SIGNAL_ERROR;
+    }
 #endif
     return idle ? NH_SIGNAL_IDLE : NH_SIGNAL_OK;
 }
