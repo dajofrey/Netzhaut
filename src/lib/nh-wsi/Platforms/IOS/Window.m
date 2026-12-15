@@ -139,6 +139,10 @@
     int px = (int)lround(localPoint.x * nativeScale);
     int py = (int)lround(localPoint.y * nativeScale);
 
+    if (recognizer.state == UIGestureRecognizerStateBegan)
+        nh_wsi_sendScrollGestureEvent(self.Window_p, NH_API_TRIGGER_PRESS,
+            NH_API_GESTURE_SOURCE_SCROLL, px, py);
+
     // 5a. Drain the X accumulator to fire discrete horizontal events
     while (fabs(_scrollAccumulatorX) >= scrollThreshold) {
         NH_API_TRIGGER_E trigger;
@@ -176,6 +180,10 @@
     // 6. Reset both accumulators entirely when the user lifts their finger
     if (recognizer.state == UIGestureRecognizerStateEnded || 
         recognizer.state == UIGestureRecognizerStateCancelled) {
+        nh_wsi_sendScrollGestureEvent(self.Window_p,
+            recognizer.state == UIGestureRecognizerStateCancelled ?
+                NH_API_TRIGGER_CANCEL : NH_API_TRIGGER_RELEASE,
+            NH_API_GESTURE_SOURCE_SCROLL, px, py);
         _scrollAccumulatorX = 0;
         _scrollAccumulatorY = 0;
     }

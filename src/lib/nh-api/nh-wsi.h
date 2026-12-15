@@ -199,6 +199,12 @@ typedef enum NH_API_MOUSE_FLAG {
     NH_API_MOUSE_FLAG_MOVE      = 1 << 5,
 } NH_API_MOUSE_FLAG;
 
+typedef enum NH_API_GESTURE_SOURCE_E {
+    NH_API_GESTURE_SOURCE_TOUCH = 0,
+    NH_API_GESTURE_SOURCE_SCROLL,
+    NH_API_GESTURE_SOURCE_SCROLL_MOMENTUM,
+} NH_API_GESTURE_SOURCE_E;
+
 typedef enum NH_API_MODIFIER_FLAG {
     NH_API_MODIFIER_SHIFT   = 1 << 0, 
     NH_API_MODIFIER_LOCK    = 1 << 1,
@@ -272,6 +278,8 @@ typedef struct NH_ALIGN_16 nh_api_StylusEvent {
  * receivers should revert changes made since PRESS).
  * x/y is the current focus point (centroid of all fingers) in window pixels, deltaX/deltaY the
  * focus movement and scale the relative span change, both since the previous gesture event.
+ * Scroll sources report begin/end boundaries for the corresponding mouse scroll events;
+ * their pointer count is zero. Momentum has its own begin/end boundaries.
  */
 typedef struct NH_ALIGN_16 nh_api_GestureEvent {
     NH_API_TRIGGER_E trigger;
@@ -281,6 +289,7 @@ typedef struct NH_ALIGN_16 nh_api_GestureEvent {
     float deltaX;
     float deltaY;
     float scale;
+    NH_API_GESTURE_SOURCE_E source;
 } nh_api_GestureEvent;
 
 typedef struct NH_ALIGN_16 nh_api_WSIEvent {

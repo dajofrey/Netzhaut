@@ -260,6 +260,13 @@
     int px = (int)lround(point.x * scale);
     int py = (int)lround(point.y * scale);
 
+    if (event.phase & NSEventPhaseBegan)
+        nh_wsi_sendScrollGestureEvent(Window_p, NH_API_TRIGGER_PRESS,
+            NH_API_GESTURE_SOURCE_SCROLL, px, py);
+    if (event.momentumPhase & NSEventPhaseBegan)
+        nh_wsi_sendScrollGestureEvent(Window_p, NH_API_TRIGGER_PRESS,
+            NH_API_GESTURE_SOURCE_SCROLL_MOMENTUM, px, py);
+
     // Use precise deltas if available (trackpad / Magic Mouse)
     CGFloat dy = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.deltaY;
     CGFloat dx = event.hasPreciseScrollingDeltas ? event.scrollingDeltaX : event.deltaX;
@@ -277,6 +284,14 @@
         nh_wsi_sendMouseEvent(Window_p, px, py,
                               NH_API_TRIGGER_DOWN, NH_API_MOUSE_SCROLL);
     }
+    if (event.phase & (NSEventPhaseEnded | NSEventPhaseCancelled))
+        nh_wsi_sendScrollGestureEvent(Window_p,
+            event.phase & NSEventPhaseCancelled ? NH_API_TRIGGER_CANCEL : NH_API_TRIGGER_RELEASE,
+            NH_API_GESTURE_SOURCE_SCROLL, px, py);
+    if (event.momentumPhase & (NSEventPhaseEnded | NSEventPhaseCancelled))
+        nh_wsi_sendScrollGestureEvent(Window_p,
+            event.momentumPhase & NSEventPhaseCancelled ? NH_API_TRIGGER_CANCEL : NH_API_TRIGGER_RELEASE,
+            NH_API_GESTURE_SOURCE_SCROLL_MOMENTUM, px, py);
 }
 
 - (void)keyDown:(NSEvent *)event

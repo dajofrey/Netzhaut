@@ -3,6 +3,8 @@
 #include <assert.h>
 
 static int configureEvents;
+static int scrollPhases, scrollTicks;
+static NH_API_TRIGGER_E lastScrollPhase;
 
 void nh_wsi_sendWindowEvent(nh_wsi_Window *window, NH_API_WINDOW_E type,
     int x, int y, int width, int height, int pixelWidth, int pixelHeight)
@@ -23,10 +25,21 @@ void nh_wsi_sendKeyboardEvent(nh_wsi_Window *window, NH_ENCODING_UTF32 codepoint
 void nh_wsi_sendMouseEvent(nh_wsi_Window *window, int x, int y,
     NH_API_TRIGGER_E trigger, NH_API_MOUSE_E type)
 {
-    (void)window; (void)x; (void)y; (void)trigger; (void)type;
+    (void)window; (void)x; (void)y; (void)trigger;
+    if (type == NH_API_MOUSE_SCROLL) ++scrollTicks;
 }
 
-NH_API_RESULT nh_wsi_setClipboard(char *text, int size, bool selfOwned)
+void nh_wsi_sendScrollGestureEvent(nh_wsi_Window *window, NH_API_TRIGGER_E trigger,
+    NH_API_GESTURE_SOURCE_E source, float x, float y)
+{
+    (void)x; (void)y;
+    assert(window && source == NH_API_GESTURE_SOURCE_SCROLL);
+    if (trigger == NH_API_TRIGGER_PRESS) assert(scrollTicks == 0);
+    lastScrollPhase = trigger;
+    ++scrollPhases;
+}
+
+NH_API_RESULT nh_wsi_setClipboard(const char *text, int size, bool selfOwned)
 {
     (void)text; (void)size; (void)selfOwned;
     return NH_API_SUCCESS;
@@ -38,6 +51,18 @@ NH_API_RESULT nh_wsi_setClipboard(char *text, int size, bool selfOwned)
 @implementation KeyboardTestView
 - (UIWindow *)window { return self.attachedWindow; }
 - (CGRect)convertRect:(CGRect)rect fromView:(UIView *)view { (void)view; return rect; }
+@end
+
+@interface TestPan : UIPanGestureRecognizer
+@property UIGestureRecognizerState testState;
+@property CGPoint testTranslation;
+@end
+@implementation TestPan
+- (UIGestureRecognizerState)state { return self.testState; }
+- (CGPoint)translationInView:(UIView *)view { (void)view; return self.testTranslation; }
+- (void)setTranslation:(CGPoint)translation inView:(UIView *)view
+{ (void)view; self.testTranslation = translation; }
+- (CGPoint)locationInView:(UIView *)view { (void)view; return CGPointMake(10, 10); }
 @end
 
 static void postFrame(NSString *name, CGRect frame)
@@ -67,6 +92,16 @@ int main(void)
         assert(window.keyboardInsetBottom == 600 && configureEvents == 4);
         postFrame(UIKeyboardWillHideNotification, CGRectMake(0, 500, 400, 300));
         assert(window.keyboardInsetBottom == 0 && configureEvents == 5);
+        NHCustomView *scrollView = [[NHCustomView alloc] initWithFrame:CGRectMake(0, 0, 400, 800)];
+        scrollView.Window_p = &window;
+        TestPan *pan = [TestPan new];
+        pan.testState = UIGestureRecognizerStateBegan;
+        pan.testTranslation = CGPointMake(0, -200);
+        [scrollView handlePan:pan];
+        assert(scrollPhases == 1 && lastScrollPhase == NH_API_TRIGGER_PRESS && scrollTicks > 0);
+        pan.testState = UIGestureRecognizerStateEnded;
+        [scrollView handlePan:pan];
+        assert(scrollPhases == 2 && lastScrollPhase == NH_API_TRIGGER_RELEASE);
         postFrame(UIKeyboardWillHideNotification, CGRectZero);
         assert(window.keyboardInsetBottom == 0 && configureEvents == 5);
     }

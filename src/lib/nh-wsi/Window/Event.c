@@ -128,9 +128,9 @@ void nh_wsi_sendStylusEvent(
     return;
 }
 
-void nh_wsi_sendGestureEvent(
+static void nh_wsi_sendGestureEventWithSource(
     nh_wsi_Window *Window_p, NH_API_TRIGGER_E trigger, int pointers, float x, float y,
-    float deltaX, float deltaY, float scale)
+    float deltaX, float deltaY, float scale, NH_API_GESTURE_SOURCE_E source)
 {
     if (!Window_p) return;
 
@@ -143,6 +143,7 @@ void nh_wsi_sendGestureEvent(
     Event.Gesture.deltaX = deltaX;
     Event.Gesture.deltaY = deltaY;
     Event.Gesture.scale = scale;
+    Event.Gesture.source = source;
 
     if (Window_p->callback_f) {
         Window_p->callback_f((nh_api_Window*)Window_p, Event);
@@ -152,4 +153,18 @@ void nh_wsi_sendGestureEvent(
     if (Event_p) {
         *Event_p = Event;
     }
+}
+
+void nh_wsi_sendGestureEvent(
+    nh_wsi_Window *Window_p, NH_API_TRIGGER_E trigger, int pointers, float x, float y,
+    float deltaX, float deltaY, float scale)
+{
+    nh_wsi_sendGestureEventWithSource(Window_p, trigger, pointers, x, y,
+        deltaX, deltaY, scale, NH_API_GESTURE_SOURCE_TOUCH);
+}
+
+void nh_wsi_sendScrollGestureEvent(
+    nh_wsi_Window *Window_p, NH_API_TRIGGER_E trigger, NH_API_GESTURE_SOURCE_E source, float x, float y)
+{
+    nh_wsi_sendGestureEventWithSource(Window_p, trigger, 0, x, y, 0, 0, 1, source);
 }

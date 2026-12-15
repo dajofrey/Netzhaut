@@ -30,4 +30,8 @@ void nh_wsi_sendGestureEvent(
     float deltaX, float deltaY, float scale
 );
 
+void nh_wsi_sendScrollGestureEvent(
+    nh_wsi_Window *Window_p, NH_API_TRIGGER_E trigger, NH_API_GESTURE_SOURCE_E source, float x, float y
+);
+
 #endif // NH_WSI_WINDOW_EVENT_H 
